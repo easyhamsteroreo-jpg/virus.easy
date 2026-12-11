@@ -1,478 +1,723 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="uk">
 <head>
-    <meta charset="UTF-8">
-    <title>Easy Bober Cyber Security v1.0</title>
-    <style>
-        * { box-sizing: border-box; }
-        body, html {
-            background-color: #0a0f1d;
-            color: #00ffcc;
-            font-family: 'Segoe UI', -apple-system, sans-serif;
-            margin: 0;
-            padding: 0;
-            width: 100%;
-            height: 100%;
-            overflow: hidden;
-            user-select: none;
-        }
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="theme-color" content="#090b0f">
+<title>Smart POS 2026</title>
+<style>
+*{box-sizing:border-box;-webkit-box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html,body{margin:0;height:100%;overflow:hidden;font-family:-apple-system,"Helvetica Neue",Helvetica,Arial,sans-serif;touch-action:manipulation;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
+body{background:#090b0f;background:-webkit-radial-gradient(50% 28%,ellipse farthest-corner,#1e2533 0%,#090b0f 78%);background:radial-gradient(880px 600px at 50% 28%,#1e2533 0%,#090b0f 78%)}
+#stage{position:absolute;width:320px;height:480px;left:0;top:0;-webkit-transform-origin:0 0;transform-origin:0 0;-webkit-perspective:1200px;perspective:1200px}
 
-        .flex-center {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            width: 100%;
-            height: 100%;
-        }
+/* ===== Верхняя кнопка переворота ===== */
+#flipbtn{position:absolute;left:96px;top:8px;width:128px;height:28px;border-radius:14px;border:0;color:#d6dbe4;font:600 11px -apple-system,"Helvetica Neue",Helvetica,Arial,sans-serif;
+ background:rgba(255,255,255,.09);-webkit-box-shadow:inset 0 0 0 1px rgba(255,255,255,.14);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14);cursor:pointer;z-index:10;outline:none;-webkit-appearance:none}
+#flipbtn:active{-webkit-transform:scale(.96);transform:scale(.96)}
 
-        /* 1. ИНТЕРФЕЙС АНТИВИРУСА */
-        .window {
-            width: 750px;
-            background: #111827;
-            border: 2px solid #00ffcc;
-            box-shadow: 0 0 30px rgba(0, 255, 204, 0.2);
-            border-radius: 8px;
-            overflow: hidden;
-            z-index: 10;
-        }
-        .header {
-            background: #1f2937;
-            padding: 12px 20px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            border-bottom: 2px solid #00ffcc;
-        }
-        .title { font-weight: bold; letter-spacing: 1px; font-family: monospace; }
-        .dots span { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-left: 5px; }
-        .dot-1 { background: #ef4444; }
-        .dot-2 { background: #eab308; }
-        .dot-3 { background: #22c55e; }
-        .content {
-            padding: 40px;
-            text-align: center;
-            min-height: 350px;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-        }
-        .btn {
-            background: transparent;
-            color: #00ffcc;
-            border: 2px solid #00ffcc;
-            padding: 15px 40px;
-            font-size: 18px;
-            font-family: inherit;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            text-transform: uppercase;
-            letter-spacing: 2px;
-        }
-        .btn:hover { background: #00ffcc; color: #0a0f1d; box-shadow: 0 0 20px #00ffcc; }
-        .btn-danger { color: #ff3366; border-color: #ff3366; margin-top: 20px; }
-        .btn-danger:hover { background: #ff3366; color: #fff; box-shadow: 0 0 20px #ff3366; }
-        #scan-screen { display: none; }
-        .radar {
-            width: 90px;
-            height: 90px;
-            border: 3px solid #00ffcc;
-            border-radius: 50%;
-            margin: 0 auto 20px;
-            animation: pulse 1.2s infinite;
-        }
-        @keyframes pulse {
-            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(0, 255, 204, 0.4); }
-            70% { transform: scale(1); box-shadow: 0 0 0 15px rgba(0, 255, 204, 0); }
-            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(0, 255, 204, 0); }
-        }
-        .file-log { font-size: 14px; color: #8892b0; margin-top: 15px; font-family: monospace; }
-        #alert-screen { display: none; color: #ff3366; }
-        .alert-title { font-size: 32px; font-weight: bold; text-transform: uppercase; }
+/* ===== Корпус Smart POS 2026 ===== */
+#rot{position:absolute;left:10px;top:42px;width:300px;height:434px;-webkit-transition:-webkit-transform .7s cubic-bezier(.3,.7,.2,1);transition:transform .7s cubic-bezier(.3,.7,.2,1)}
+#rot.flip{-webkit-transform:rotateY(180deg);transform:rotateY(180deg)}
 
-        /* 2. СКРИМЕР-ВСПЫШКА */
-        #scary-glitch {
-            display: none;
-            position: fixed;
-            top: 0; left: 0; width: 100vw; height: 100vh;
-            background: #000;
-            z-index: 999;
-        }
-        .glitch-text {
-            color: #ff0000;
-            font-size: 50px;
-            font-weight: bold;
-            text-shadow: 0 0 10px #ff0000;
-            animation: shake 0.1s infinite;
-            text-align: center;
-            margin-top: 20%;
-            font-family: monospace;
-        }
-        @keyframes shake {
-            0% { transform: translate(2px, 1px); }
-            50% { transform: translate(-2px, 2px); }
-            100% { transform: translate(1px, -1px); }
-        }
+#term{position:absolute;left:0;top:0;width:300px;height:434px;border-radius:30px 30px 42px 42px;
+ background:#181b20;background:-webkit-linear-gradient(295deg,#2a2e37 0%,#181b20 45%,#101216 100%);background:linear-gradient(155deg,#2a2e37 0%,#181b20 45%,#101216 100%);
+ border:1px solid rgba(255,255,255,.09);
+ -webkit-box-shadow:0 34px 56px -12px rgba(0,0,0,.85),0 10px 20px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.18),inset 0 -3px 8px rgba(0,0,0,.6);
+ box-shadow:0 34px 56px -12px rgba(0,0,0,.85),0 10px 20px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.18),inset 0 -3px 8px rgba(0,0,0,.6)}
 
-        /* 3. WINDOWS 11 BSOD */
-        #bsod-screen {
-            display: none;
-            position: fixed;
-            top: 0; left: 0; width: 100vw; height: 100vh;
-            background: #00469b;
-            color: #ffffff;
-            padding: 10% 12%;
-            z-index: 1000;
-        }
-        .sad-face { font-size: 130px; line-height: 120px; margin-bottom: 30px; font-weight: 300; }
-        .bsod-text { font-size: 22px; line-height: 32px; margin-bottom: 40px; max-width: 900px; font-weight: 300; }
-        .bsod-info { display: flex; align-items: center; gap: 30px; margin-top: 40px; }
-        .qr-code { width: 130px; height: 130px; background: #fff; padding: 5px; display: flex; align-items: center; justify-content: center; }
-        .qr-inner { width: 120px; height: 120px; background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 29 29" fill="black"><path d="M0 0h9v9H0zm2 2v5h5V2zm18-2h9v9h-9zm2 2v5h5V2zM0 20h9v9H0zm2 2v5h5V2sM12 2h2v2h-2zm3 4h2v2h-2zm-3 5h4v2h-4zm5 3h3v2h-3zm-5 4h2v5h-2zm5 2h4v2h-4zm3-12h2v2h-2zm-1 5h3v2h-3zm-4 4h2v2h-2zm5 1h2v4h-2z"/></svg>'); background-size: cover; }
-        .info-links { font-size: 15px; line-height: 22px; color: #e0e0e0; }
+/* Верхний козырёк NFC-ридера 2026 */
+#nfc-visor{position:absolute;left:22px;right:22px;top:6px;height:28px;border-radius:20px 20px 8px 8px;
+ background:#111317;background:-webkit-linear-gradient(#1f232a,#101216);background:linear-gradient(#1f232a,#101216);
+ border:1px solid rgba(255,255,255,.06);-webkit-box-shadow:inset 0 1px 2px rgba(0,0,0,.8);box-shadow:inset 0 1px 2px rgba(0,0,0,.8)}
+#nfc-zone{position:absolute;left:50%;top:4px;width:44px;height:20px;margin-left:-22px;text-align:center}
+#nfc-zone svg{width:24px;height:18px;opacity:.75}
+#leds{position:absolute;right:14px;top:11px;white-space:nowrap}
+.led{display:inline-block;vertical-align:middle;width:6px;height:6px;border-radius:50%;background:#262a32;-webkit-box-shadow:inset 0 1px 1px rgba(0,0,0,.8);box-shadow:inset 0 1px 1px rgba(0,0,0,.8)}
+.led+.led{margin-left:5px}
+.led.on{background:#2ee579;-webkit-box-shadow:0 0 8px #2ee579;box-shadow:0 0 8px #2ee579}
+.led.err{background:#ff5247;-webkit-box-shadow:0 0 8px #ff5247;box-shadow:0 0 8px #ff5247}
+.led.blink{-webkit-animation:blink .9s infinite;animation:blink .9s infinite}
+@-webkit-keyframes blink{50%{opacity:.2}}
+@keyframes blink{50%{opacity:.2}}
 
-        /* 4. ТЕМНЫЙ ЭКРАН ВХОДА WINDOWS 11 */
-        #login-screen {
-            display: none;
-            position: fixed;
-            top: 0; left: 0; width: 100vw; height: 100vh;
-            background: radial-gradient(circle, #181818 0%, #050505 100%);
-            color: #fff;
-            z-index: 1001;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-        }
-        .user-avatar {
-            width: 120px;
-            height: 120px;
-            border-radius: 50%;
-            background: #222;
-            border: 2px solid #ff3366;
-            margin-bottom: 20px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 50px;
-            box-shadow: 0 0 20px rgba(255, 51, 102, 0.3);
-        }
-        .username { font-size: 28px; font-weight: 400; margin-bottom: 25px; color: #ff3366; text-shadow: 0 0 10px rgba(255,51,102,0.5); letter-spacing: 1px;}
-        .password-box { position: relative; display: flex; align-items: center; }
-        .password-input {
-            width: 260px;
-            padding: 10px 15px;
-            background: rgba(255,255,255,0.1);
-            border: 1px solid rgba(255,255,255,0.3);
-            border-bottom: 2px solid #ff3366;
-            color: #fff;
-            font-size: 16px;
-            outline: none;
-            text-align: center;
-            letter-spacing: 3px;
-        }
-        .password-submit {
-            background: transparent;
-            border: none;
-            color: #ff3366;
-            font-size: 20px;
-            cursor: pointer;
-            margin-left: 10px;
-        }
+#hw-tag{position:absolute;left:12px;top:6px;height:16px;line-height:16px;font-size:8px;font-weight:700;letter-spacing:1.2px;color:#7e8694}
 
-        /* 5. МРАЧНЫЙ РАБОЧИЙ СТОЛ */
-        #desktop-screen {
-            display: none;
-            position: fixed;
-            top: 0; left: 0; width: 100vw; height: 100vh;
-            background: #000000;
-            z-index: 1002;
-            padding: 40px;
-        }
-        .icons-grid { display: flex; flex-direction: column; gap: 40px; width: 110px; }
-        .icon {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            text-align: center;
-            cursor: pointer;
-            width: 100px;
-        }
-        .icon-image {
-            width: 55px;
-            height: 55px;
-            background: #ff3366;
-            border-radius: 8px;
-            margin-bottom: 8px;
-            box-shadow: 0 0 15px #ff3366;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            font-size: 26px;
-            color: #000;
-        }
-        .icon-label { font-size: 13px; color: #ff3366; font-weight: 600; text-shadow: 0 0 5px #000; font-family: monospace; }
+/* ===== Большой безрамочный дисплей 2026 ===== */
+#frame{position:absolute;left:18px;top:38px;width:264px;height:166px;border-radius:18px;background:#050608;padding:4px;
+ -webkit-box-shadow:inset 0 0 0 1px rgba(255,255,255,.1),0 2px 8px rgba(0,0,0,.7);
+ box-shadow:inset 0 0 0 1px rgba(255,255,255,.1),0 2px 8px rgba(0,0,0,.7)}
+#frame:after{content:"";position:absolute;top:4px;left:4px;right:4px;bottom:4px;border-radius:14px;pointer-events:none;
+ background:-webkit-linear-gradient(330deg,rgba(255,255,255,.07) 0%,rgba(255,255,255,0) 40%);background:linear-gradient(120deg,rgba(255,255,255,.07) 0%,rgba(255,255,255,0) 40%)}
+#lcd{position:relative;width:256px;height:158px;border-radius:14px;overflow:hidden;background:#0b0d10;color:#fff}
 
-        /* ОШИБКА EASY BOBER (КЛАССИЧЕСКОЕ ОКНО СБОЯ) */
-        .error-popup {
-            display: none;
-            position: fixed;
-            top: 50%; left: 50%;
-            transform: translate(-50%, -50%);
-            width: 380px;
-            background: #1a1a1a;
-            border: 2px solid #ff3366;
-            box-shadow: 0 0 25px rgba(255, 51, 102, 0.4);
-            color: #fff;
-            z-index: 1010;
-        }
-        .error-header { background: #ff3366; color: #000; padding: 8px 12px; font-weight: bold; display: flex; justify-content: space-between; font-size: 14px; }
-        .error-body { padding: 25px 20px; display: flex; align-items: center; gap: 15px; font-size: 15px; }
-        .error-icon { font-size: 30px; color: #ff3366; }
-        .error-footer { padding: 10px; text-align: right; background: #111; }
-        .btn-ok { background: #ff3366; color: #000; border: none; padding: 6px 25px; font-weight: bold; cursor: pointer; font-family: inherit; }
-        .btn-ok:hover { background: #fff; }
+/* Статус-бар Android/SmartPOS 2026 */
+.sb{position:absolute;left:0;right:0;top:0;height:18px;line-height:18px;font-size:9px;font-weight:600;padding:0 9px;z-index:2}
+.sb-l{float:left;letter-spacing:.2px}
+.sb-r{float:right;opacity:.9}
+.sb-sig{display:inline-block;margin-right:4px;font-size:8px;letter-spacing:1px}
+.bd{position:absolute;left:0;right:0;top:18px;bottom:0;text-align:center;padding:4px 8px 0}
 
-        /* ОКНО ТАЙМЕРА САМОУНИЧТОЖЕНИЯ */
-        .destroy-window {
-            display: none;
-            position: fixed;
-            top: 50%; left: 50%;
-            transform: translate(-50%, -50%);
-            width: 450px;
-            background: #000;
-            border: 3px double #ff0000;
-            box-shadow: 0 0 40px #ff0000;
-            color: #ff0000;
-            padding: 30px;
-            text-align: center;
-            z-index: 1015;
-            font-family: monospace;
-        }
-        .countdown { font-size: 70px; font-weight: bold; margin: 20px 0; text-shadow: 0 0 15px #ff0000; }
+/* Общие элементы экрана */
+.ttl{font-size:9px;font-weight:700;letter-spacing:1.2px;height:14px;line-height:14px;position:relative;text-transform:uppercase}
+.ttl.l{text-align:left;padding-left:4px}
+.ttl .ar{position:absolute;right:4px;top:0;letter-spacing:2px}
+.lab{font-size:11px;margin-top:6px}
+.amt{font-size:30px;font-weight:700;margin-top:4px;letter-spacing:-.5px}
+.amt.sm{font-size:15px;margin-top:2px;letter-spacing:0}
+.hint{position:absolute;left:0;right:0;bottom:5px;font-size:8.5px}
+.t1{font-size:13px;font-weight:700;margin-top:4px}
+.t1.s{font-size:12px}
+.t2{font-size:10px;margin-top:3px}
+.ln{font-size:10.5px;margin-top:3px}
+.pin{margin-top:10px;font-size:0}
+.pin i{display:inline-block;width:32px;height:34px;line-height:32px;margin:0 4px;border-radius:10px;font-style:normal;font-size:17px;border:1.5px solid #cbd5e1;background:#fff;color:#0f172a}
+.spin{width:28px;height:28px;margin:12px auto 0;border:3px solid rgba(128,128,128,.25);border-top-color:#00a651;border-radius:50%;-webkit-animation:sp .8s linear infinite;animation:sp .8s linear infinite}
+@-webkit-keyframes sp{to{-webkit-transform:rotate(360deg)}}
+@keyframes sp{to{transform:rotate(360deg)}}
 
-        /* 6. КРАСНЫЙ ЭКРАН СМЕРТИ (RSOD) */
-        #rsod-screen {
-            display: none;
-            position: fixed;
-            top: 0; left: 0; width: 100vw; height: 100vh;
-            background: #8b0000; /* Глубокий темно-красный */
-            color: #ffffff;
-            padding: 10% 12%;
-            z-index: 1020;
-        }
-    </style>
+.tap-art{display:block;width:72px;height:46px;margin:6px auto 0;-webkit-animation:tapPulse 1.15s ease-in-out infinite;animation:tapPulse 1.15s ease-in-out infinite}
+@-webkit-keyframes tapPulse{0%,100%{-webkit-transform:scale(1)}50%{-webkit-transform:scale(1.07)}}
+@keyframes tapPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+
+.shake{-webkit-animation:shk .35s;animation:shk .35s}
+@-webkit-keyframes shk{20%{-webkit-transform:translateX(-5px)}40%{-webkit-transform:translateX(5px)}60%{-webkit-transform:translateX(-4px)}80%{-webkit-transform:translateX(3px)}}
+@keyframes shk{20%{transform:translateX(-5px)}40%{transform:translateX(5px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
+
+/* Современное меню 2026 */
+.menu{list-style:none;margin:4px 0 0;padding:0}
+.menu li{height:24px;line-height:24px;margin:0 2px 3px;padding:0 8px;border-radius:8px;text-align:left;font-size:11px;font-weight:600;white-space:nowrap;overflow:hidden;position:relative}
+.menu li b{display:inline-block;width:16px;height:16px;line-height:16px;text-align:center;border-radius:5px;font-size:9.5px;margin-right:6px;font-weight:700}
+
+/* Фирменные экраны загрузки каждого банка */
+.boot{position:absolute;top:0;left:0;right:0;bottom:0;text-align:center;z-index:5}
+.boot .logo-box{margin:24px auto 0;display:inline-block}
+.boot .bl{margin-top:8px;font-size:21px;font-weight:800;letter-spacing:-.3px}
+.boot .bs{margin-top:3px;font-size:9.5px;opacity:.85}
+.boot .ver{position:absolute;left:0;right:0;bottom:24px;font-size:8px;opacity:.65;letter-spacing:.5px}
+.boot .bar{position:absolute;left:46px;right:46px;bottom:14px;height:4px;border-radius:2px;background:rgba(255,255,255,.22);overflow:hidden}
+.boot .bar i{display:block;height:100%;width:0;background:#fff;border-radius:2px;-webkit-animation:bar 2.1s linear forwards;animation:bar 2.1s linear forwards}
+@-webkit-keyframes bar{to{width:100%}}
+@keyframes bar{to{width:100%}}
+
+.visa{position:absolute;top:0;left:0;right:0;bottom:0;background:#fff;z-index:4}
+.visa .vt{position:absolute;left:0;right:0;top:52px;text-align:center;font:italic 900 44px/48px "Arial Black",Arial,Helvetica,sans-serif;letter-spacing:-1px;color:#1a1f71;opacity:0;-webkit-animation:vt 1.9s ease forwards;animation:vt 1.9s ease forwards}
+@-webkit-keyframes vt{0%{opacity:0;-webkit-transform:scale(.8)}20%{opacity:1;-webkit-transform:scale(1)}58%{opacity:1;-webkit-transform:scale(1)}100%{opacity:0;-webkit-transform:scale(.3)}}
+@keyframes vt{0%{opacity:0;transform:scale(.8)}20%{opacity:1;transform:scale(1)}58%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(.3)}}
+.visa .vc{position:absolute;left:90px;top:40px;width:76px;height:76px;-webkit-transform:scale(0);transform:scale(0);-webkit-animation:vc .6s ease 1.25s forwards;animation:vc .6s ease 1.25s forwards}
+@-webkit-keyframes vc{0%{-webkit-transform:scale(0)}65%{-webkit-transform:scale(1.12)}100%{-webkit-transform:scale(1)}}
+@keyframes vc{0%{transform:scale(0)}65%{transform:scale(1.12)}100%{transform:scale(1)}}
+.visa .vc polyline{stroke-dasharray:60;stroke-dashoffset:60;-webkit-animation:vk .45s ease 1.75s forwards;animation:vk .45s ease 1.75s forwards}
+@-webkit-keyframes vk{to{stroke-dashoffset:0}}
+@keyframes vk{to{stroke-dashoffset:0}}
+
+/* =========================================================
+   УНИКАЛЬНЫЕ ФИРМЕННЫЕ СКИНЫ 2026 (БЕЗ CSS-ПЕРЕМЕННЫХ)
+   ========================================================= */
+
+/* 1. ПРИВАТБАНК (Privat24 POS 2026: графит + лайм) */
+#lcd.sk-privat{background:#181c19;background:-webkit-linear-gradient(#202621,#141815);background:linear-gradient(#202621,#141815);color:#f3f7f2}
+#lcd.sk-privat .sb{background:#111412;color:#9ed952;border-bottom:1px solid rgba(117,191,38,.25)}
+#lcd.sk-privat .boot{background:#161a17;background:-webkit-linear-gradient(135deg,#1d241e,#111412);background:linear-gradient(135deg,#1d241e,#111412);color:#fff}
+#lcd.sk-privat .boot .bar{background:rgba(117,191,38,.2)}
+#lcd.sk-privat .boot .bar i{background:#75bf26}
+#lcd.sk-privat .ttl,#lcd.sk-privat .tap-art{color:#86d432}
+#lcd.sk-privat .lab,#lcd.sk-privat .hint,#lcd.sk-privat .t2,#lcd.sk-privat .ln{color:#9aa89b}
+#lcd.sk-privat .menu li{background:rgba(255,255,255,.05);color:#e6ede6}
+#lcd.sk-privat .menu li b{background:rgba(134,212,50,.18);color:#86d432}
+#lcd.sk-privat .menu li.sel{background:#75bf26;color:#0f1708}
+#lcd.sk-privat .menu li.sel b{background:rgba(0,0,0,.2);color:#fff}
+#lcd.sk-privat .pin i{border-color:#3a473b;background:#222923;color:#fff}
+#lcd.sk-privat .spin{border-color:rgba(134,212,50,.22);border-top-color:#86d432}
+#lcd.sk-privat .ok{color:#75bf26}#lcd.sk-privat .bad{color:#ff5c5c}#lcd.sk-privat .warn{color:#f5b82e}
+
+/* 2. MONOBANK (mono POS 2026: глубокий чёрный + коралл + белые карточки) */
+#lcd.sk-mono{background:#09090b;color:#ffffff}
+#lcd.sk-mono .sb{background:#000000;color:#a1a1aa;border-bottom:1px solid #27272a}
+#lcd.sk-mono .boot{background:#000000;color:#ffffff}
+#lcd.sk-mono .boot .bar{background:#27272a}
+#lcd.sk-mono .boot .bar i{background:#fa5252}
+#lcd.sk-mono .ttl,#lcd.sk-mono .tap-art{color:#fa5252}
+#lcd.sk-mono .lab,#lcd.sk-mono .hint,#lcd.sk-mono .t2,#lcd.sk-mono .ln{color:#a1a1aa}
+#lcd.sk-mono .menu li{background:#18181b;color:#f4f4f5}
+#lcd.sk-mono .menu li b{background:#27272a;color:#a1a1aa}
+#lcd.sk-mono .menu li.sel{background:#ffffff;color:#09090b}
+#lcd.sk-mono .menu li.sel b{background:#09090b;color:#ffffff}
+#lcd.sk-mono .pin i{border-color:#3f3f46;background:#18181b;color:#ffffff}
+#lcd.sk-mono .spin{border-color:#27272a;border-top-color:#fa5252}
+#lcd.sk-mono .ok{color:#4ade80}#lcd.sk-mono .bad{color:#fa5252}#lcd.sk-mono .warn{color:#fbbf24}
+
+/* 3. ОЩАДБАНК (ОщадPay 2026: изумрудный + светло-мятный) */
+#lcd.sk-oschad{background:#f2f8f5;background:-webkit-linear-gradient(#ffffff,#e6f2ec);background:linear-gradient(#ffffff,#e6f2ec);color:#0d261b}
+#lcd.sk-oschad .sb{background:#00994c;color:#ffffff}
+#lcd.sk-oschad .boot{background:#00994c;background:-webkit-linear-gradient(135deg,#00b359,#007a3d);background:linear-gradient(135deg,#00b359,#007a3d);color:#ffffff}
+#lcd.sk-oschad .ttl,#lcd.sk-oschad .tap-art{color:#00994c}
+#lcd.sk-oschad .lab,#lcd.sk-oschad .hint,#lcd.sk-oschad .t2,#lcd.sk-oschad .ln{color:#4e6e5e}
+#lcd.sk-oschad .menu li{background:#ffffff;color:#0d261b;border:1px solid #d5e6dd}
+#lcd.sk-oschad .menu li b{background:#e3f2ea;color:#00994c}
+#lcd.sk-oschad .menu li.sel{background:#00994c;color:#ffffff;border-color:#00994c}
+#lcd.sk-oschad .menu li.sel b{background:rgba(255,255,255,.22);color:#ffffff}
+#lcd.sk-oschad .pin i{border-color:#b8d4c5;background:#ffffff;color:#0d261b}
+#lcd.sk-oschad .spin{border-color:#cbe0d5;border-top-color:#00994c}
+#lcd.sk-oschad .ok{color:#008a43}#lcd.sk-oschad .bad{color:#d92d20}#lcd.sk-oschad .warn{color:#b57200}
+
+/* 4. АЛЬФА-БАНК (Альфа-POS 2026: белоснежный + фирменный красный) */
+#lcd.sk-alfa{background:#f7f8fa;color:#121316}
+#lcd.sk-alfa .sb{background:#ef3124;color:#ffffff}
+#lcd.sk-alfa .boot{background:#ef3124;background:-webkit-linear-gradient(135deg,#ff4336,#cc1e12);background:linear-gradient(135deg,#ff4336,#cc1e12);color:#ffffff}
+#lcd.sk-alfa .ttl,#lcd.sk-alfa .tap-art{color:#ef3124}
+#lcd.sk-alfa .lab,#lcd.sk-alfa .hint,#lcd.sk-alfa .t2,#lcd.sk-alfa .ln{color:#666c75}
+#lcd.sk-alfa .menu li{background:#ffffff;color:#121316;border:1px solid #e6e8ec}
+#lcd.sk-alfa .menu li b{background:#fdeaea;color:#ef3124}
+#lcd.sk-alfa .menu li.sel{background:#ef3124;color:#ffffff;border-color:#ef3124}
+#lcd.sk-alfa .menu li.sel b{background:rgba(255,255,255,.24);color:#ffffff}
+#lcd.sk-alfa .pin i{border-color:#d8dce3;background:#ffffff;color:#121316}
+#lcd.sk-alfa .spin{border-color:#f3d2cf;border-top-color:#ef3124}
+#lcd.sk-alfa .ok{color:#16a34a}#lcd.sk-alfa .bad{color:#ef3124}#lcd.sk-alfa .warn{color:#c27803}
+
+/* 5. ВТБ БАНК (ВТБ Эквайринг 2026: глубокий синий + голубой неон) */
+#lcd.sk-vtb{background:#eef4fc;background:-webkit-linear-gradient(#f8fbff,#e2ecfa);background:linear-gradient(#f8fbff,#e2ecfa);color:#0b1d42}
+#lcd.sk-vtb .sb{background:#0a2896;color:#ffffff}
+#lcd.sk-vtb .boot{background:#0a2896;background:-webkit-linear-gradient(135deg,#1239c4,#061963);background:linear-gradient(135deg,#1239c4,#061963);color:#ffffff}
+#lcd.sk-vtb .boot .bar i{background:#38bdf8}
+#lcd.sk-vtb .ttl,#lcd.sk-vtb .tap-art{color:#0a2896}
+#lcd.sk-vtb .lab,#lcd.sk-vtb .hint,#lcd.sk-vtb .t2,#lcd.sk-vtb .ln{color:#4b5e85}
+#lcd.sk-vtb .menu li{background:#ffffff;color:#0b1d42;border:1px solid #cddaf0}
+#lcd.sk-vtb .menu li b{background:#e3edfc;color:#0a2896}
+#lcd.sk-vtb .menu li.sel{background:#0a2896;color:#ffffff;border-color:#0a2896}
+#lcd.sk-vtb .menu li.sel b{background:rgba(56,189,248,.3);color:#ffffff}
+#lcd.sk-vtb .pin i{border-color:#bccce8;background:#ffffff;color:#0b1d42}
+#lcd.sk-vtb .spin{border-color:#c9d8f2;border-top-color:#0a2896}
+#lcd.sk-vtb .ok{color:#0a8a3e}#lcd.sk-vtb .bad{color:#d92d20}#lcd.sk-vtb .warn{color:#b57200}
+
+/* ===== Сенсорные навигационные кнопки под экраном ===== */
+.sk,.key{position:absolute;border:0;padding:0;font-family:inherit;outline:none;cursor:pointer;-webkit-appearance:none;-webkit-transition:-webkit-transform .08s,background .15s;transition:transform .08s,background .15s}
+.sk{top:210px;height:22px;width:62px;border-radius:11px;font-size:10px;font-weight:600;color:#c2c8d4;
+ background:rgba(255,255,255,.07);-webkit-box-shadow:inset 0 0 0 1px rgba(255,255,255,.1);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
+.sk:active,.sk.dn{-webkit-transform:scale(.95);transform:scale(.95);background:rgba(255,255,255,.16)}
+
+/* ===== Физическая клавиатура 2026 ===== */
+#pad{position:absolute;left:14px;top:239px;width:272px;height:172px}
+.key{width:62px;height:38px;border-radius:12px;color:#f3f4f6;text-align:center;
+ background:#252932;background:-webkit-linear-gradient(#323743,#22262e);background:linear-gradient(#323743,#22262e);
+ -webkit-box-shadow:0 3px 0 #0e1014,0 6px 10px -3px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,255,255,.12);
+ box-shadow:0 3px 0 #0e1014,0 6px 10px -3px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,255,255,.12)}
+.key .n{position:absolute;left:0;right:0;top:4px;font-size:18px;line-height:19px;font-weight:600}
+.key .l{position:absolute;left:0;right:0;top:24px;font-size:6.5px;line-height:8px;font-style:normal;letter-spacing:1px;color:#8b93a1}
+.key.nl .n{top:9px}
+.key.red{background:#d6363c;background:-webkit-linear-gradient(#f25c62,#d6363c);background:linear-gradient(#f25c62,#d6363c);-webkit-box-shadow:0 3px 0 #7a191d,0 6px 10px -3px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,255,255,.3);box-shadow:0 3px 0 #7a191d,0 6px 10px -3px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,255,255,.3)}
+.key.yel{background:#e59b10;background:-webkit-linear-gradient(#fac24b,#e59b10);background:linear-gradient(#fac24b,#e59b10);color:#261900;-webkit-box-shadow:0 3px 0 #784f06,0 6px 10px -3px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,255,255,.4);box-shadow:0 3px 0 #784f06,0 6px 10px -3px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,255,255,.4)}
+.key.grn{background:#18a368;background:-webkit-linear-gradient(#3ad491,#18a368);background:linear-gradient(#3ad491,#18a368);-webkit-box-shadow:0 3px 0 #095937,0 6px 10px -3px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,255,255,.3);box-shadow:0 3px 0 #095937,0 6px 10px -3px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,255,255,.3)}
+.key.grn .n{top:30px;font-size:19px}
+.key.red .n,.key.yel .n{top:9px;font-size:19px}
+.key:active,.key.dn{-webkit-transform:translateY(3px);transform:translateY(3px);-webkit-box-shadow:0 0 0 #000,inset 0 1px 4px rgba(0,0,0,.5);box-shadow:0 0 0 #000,inset 0 1px 4px rgba(0,0,0,.5)}
+
+#model{position:absolute;left:0;right:0;bottom:7px;text-align:center;font-size:7px;letter-spacing:3px;color:#68707d;font-weight:700}
+
+/* ===== Задняя крышка 2026 ===== */
+#rot.show-back #term{display:none}
+#rot.show-back #back{display:block}
+#back{position:absolute;top:0;left:0;width:300px;height:434px;display:none;-webkit-transform:rotateY(180deg);transform:rotateY(180deg);border-radius:30px 30px 42px 42px;text-align:center;
+ background:#14171c;background:-webkit-linear-gradient(250deg,#282c35,#14171c);background:linear-gradient(200deg,#282c35,#14171c);border:1px solid rgba(255,255,255,.08);
+ -webkit-box-shadow:0 34px 56px -12px rgba(0,0,0,.85),inset 0 1px 0 rgba(255,255,255,.15);box-shadow:0 34px 56px -12px rgba(0,0,0,.85),inset 0 1px 0 rgba(255,255,255,.15)}
+#back:before{content:"";position:absolute;left:20px;right:20px;top:22px;height:86px;border-radius:16px;border:1px solid rgba(255,255,255,.05);background:rgba(0,0,0,.25);pointer-events:none}
+#cam-ring{position:absolute;left:132px;top:46px;width:36px;height:36px;border-radius:50%;background:#0a0c0f;border:2px solid #353b47;-webkit-box-shadow:inset 0 0 8px #000;box-shadow:inset 0 0 8px #000}
+#cam-ring:after{content:"";position:absolute;left:11px;top:11px;width:10px;height:10px;border-radius:50%;background:#1e3a5f}
+#pwr{position:absolute;left:112px;top:172px;width:76px;height:76px;border-radius:50%;border:0;font-size:30px;color:#fff;cursor:pointer;outline:none;-webkit-appearance:none;
+ background:#18a368;background:-webkit-linear-gradient(#3ad491,#18a368);background:linear-gradient(#3ad491,#18a368);-webkit-box-shadow:0 4px 0 #095937,0 10px 18px rgba(0,0,0,.55),0 0 26px rgba(46,229,121,.35);box-shadow:0 4px 0 #095937,0 10px 18px rgba(0,0,0,.55),0 0 26px rgba(46,229,121,.35);-webkit-transition:-webkit-transform .08s,background .2s;transition:transform .08s,background .2s}
+#back.off #pwr{background:#c43238;background:-webkit-linear-gradient(#e8545a,#c43238);background:linear-gradient(#e8545a,#c43238);-webkit-box-shadow:0 4px 0 #6b181c,0 10px 18px rgba(0,0,0,.55);box-shadow:0 4px 0 #6b181c,0 10px 18px rgba(0,0,0,.55)}
+#pwr:active{-webkit-transform:translateY(3px);transform:translateY(3px)}
+#back .bl2{position:absolute;left:0;right:0;top:264px;font-size:9px;letter-spacing:2.5px;color:#8e96a4;font-weight:700}
+#bmodel{position:absolute;left:0;right:0;bottom:20px;font-size:7px;letter-spacing:3px;color:#68707d;font-weight:700}
+
+.home .hc{margin-top:24px;font-size:28px;font-weight:700;letter-spacing:-.5px}
+.home .bd-date{font-size:11px;opacity:.85;margin-top:2px}
+.home .bl-tag{display:inline-block;margin-top:14px;padding:3px 12px;border-radius:12px;background:rgba(255,255,255,.15);font-size:12px;font-weight:700}
+.home .hh{position:absolute;left:0;right:0;bottom:10px;font-size:9px;opacity:.85}
+</style>
 </head>
 <body>
-
-<!-- Слой 1: Антивирус -->
-<div class="flex-center" id="app-wrapper">
-    <div class="window" id="main-window">
-        <div class="header">
-            <div class="title">🦫 EASY BOBER cyber_shield_v1.0</div>
-            <div class="dots"><span class="dot-1"></span><span class="dot-2"></span><span class="dot-3"></span></div>
+<div id="stage">
+  <button id="flipbtn">⟲ Перевернути</button>
+  <div id="rot">
+    <div id="term">
+      <div id="nfc-visor">
+        <div id="hw-tag">SMART POS</div>
+        <div id="nfc-zone">
+          <svg viewBox="0 0 26 20"><g fill="none" stroke="#a6b0bf" stroke-width="2.2" stroke-linecap="round"><path d="M6 15 Q9 10 6 5"/><path d="M11 17 Q16 10 11 3"/><path d="M16 19 Q23 10 16 1"/></g></svg>
         </div>
-        <div class="content">
-            <div id="start-screen">
-                <h2 style="margin-bottom: 30px; color: #fff;">Система находится под угрозой.</h2>
-                <button class="btn" onclick="startScanning()">Запустить анализ</button>
-            </div>
-            <div id="scan-screen">
-                <div class="radar"></div>
-                <h3>Анализ системных директорий...</h3>
-                <div class="file-log" id="file-log">Подключение к ядру системы...</div>
-            </div>
-            <div id="alert-screen">
-                <div class="alert-title">⚠️ НАЙДЕН КРИТИЧЕСКИЙ ВИРУС ⚠️</div>
-                <p style="font-size: 18px; margin: 25px 0; color: #fff;">Файл: <span style="text-decoration: underline; color: #ff3366;">win32.system_corrupt.dll</span></p>
-                <button class="btn btn-danger" onclick="triggerScramer()">ОЧИСТИТЬ СИСТЕМУ</button>
-            </div>
-        </div>
-    </div>
-</div>
+        <div id="leds"><span class="led"></span><span class="led"></span><span class="led"></span><span class="led"></span></div>
+      </div>
 
-<!-- Слой 2: Красная глитч-вспышка -->
-<div id="scary-glitch">
-    <div class="glitch-text">КРИТИЧЕСКАЯ ОШИБКА ДОСТУПА</div>
-</div>
+      <div id="frame"><div id="lcd"></div></div>
 
-<!-- Слой 3: Синий экран Windows 11 -->
-<div id="bsod-screen">
-    <div class="sad-face">:(</div>
-    <div class="bsod-text">На вашем устройстве возникла проблема, и его необходимо перезагрузить...</div>
-    <div class="bsod-text" style="font-size: 20px;"><span id="progress-percent">0</span>% завершено</div>
-    <div class="bsod-info">
-        <div class="qr-code"><div class="qr-inner"></div></div>
-        <div class="info-links">
-            КОД ОСТАНОВКИ: CRITICAL_PROCESS_DIED<br>
-            Что вызвало проблему: easy_bober_sys.sys
-        </div>
-    </div>
-</div>
+      <button class="sk" style="left:14px" data-k="F1">▲</button>
+      <button class="sk" style="left:84px" data-k="F2">▼</button>
+      <button class="sk" style="left:154px" data-k="F3">Чек</button>
+      <button class="sk" style="left:224px" data-k="F4">Меню</button>
 
-<!-- Слой 4: Экран входа в систему (Локскрин) -->
-<div id="login-screen">
-    <div class="user-avatar">👁️</div>
-    <div class="username">не дай себя найти</div>
-    <div class="password-box">
-        <input type="password" id="pass-field" class="password-input" placeholder="Пароль" autofocus autocomplete="off">
-        <button class="password-submit" onclick="checkPassword()">➔</button>
+      <div id="pad"></div>
+      <div id="model">AXIUM POS · 2026</div>
     </div>
-    <p id="error-msg" style="color: #ff3366; margin-top: 15px; font-size: 14px; display: none;">Неверный пароль. Попробуйте еще раз.</p>
-</div>
 
-<!-- Слой 5: Чёрный рабочий стол -->
-<div id="desktop-screen">
-    <div class="icons-grid">
-        <!-- Иконка 1: Антивирус -->
-        <div class="icon" onclick="showBoberError()">
-            <div class="icon-image">☠️</div>
-            <div class="icon-label">EasyBober.exe</div>
-        </div>
-        <!-- Иконка 2: Хелп ми -->
-        <div class="icon" onclick="startSelfDestruct()">
-            <div class="icon-image">🫵</div>
-            <div class="icon-label">HELP_ME.txt</div>
-        </div>
+    <div id="back">
+      <div id="cam-ring"></div>
+      <button id="pwr" aria-label="Живлення">⏻</button>
+      <div class="bl2">ЖИВЛЕННЯ</div>
+      <div id="bmodel">AXIUM POS · 2026</div>
     </div>
-</div>
-
-<!-- Окно ошибки EasyBober.exe -->
-<div class="error-popup" id="bober-error">
-    <div class="error-header">
-        <span>System Error - EasyBober</span>
-        <span style="cursor:pointer;" onclick="closeBoberError()">X</span>
-    </div>
-    <div class="error-body">
-        <span class="error-icon">❌</span>
-        <span>Критический сбой. Переустановите программу.</span>
-    </div>
-    <div class="error-footer">
-        <button class="btn-ok" onclick="closeBoberError()">ОК</button>
-    </div>
-</div>
-
-<!-- Окно приложения Самоуничтожения -->
-<div class="destroy-window" id="destruct-popup">
-    <div style="font-size: 18px; letter-spacing: 2px;">ЗАПУЩЕН ПРОТОКОЛ САМОУНИЧТОЖЕНИЯ</div>
-    <div class="countdown" id="timer-num">10</div>
-    <div style="font-size: 12px; color: #550000;">Крах системы неизбежен...</div>
-</div>
-
-<!-- Слой 6: КРАСНЫЙ ЭКРАН СМЕРТИ (RSOD) -->
-<div id="rsod-screen">
-    <div class="sad-face">:(</div>
-    <div class="bsod-text" style="font-weight: bold; font-size: 26px; text-transform: uppercase; letter-spacing: 1px;">
-        Fatal System Error: HARDWARE_DESTROYED
-    </div>
-    <div class="bsod-text">
-        Обнаружено необратимое повреждение секторов памяти устройства. Дальнейшая работа операционной системы заблокирована во избежание физического уничтожения процессора.
-    </div>
-    <div class="bsod-text" style="font-size: 16px; margin-top: 50px; color: #ff9999; font-family: monospace;">
-        КОД ОСТАНОВКИ: 0x000000EF (CRITICAL_STRUCTURE_CORRUPTION)<br>
-        Процесс: EasyBober.exe уничтожил таблицу разделов.
-    </div>
+  </div>
 </div>
 
 <script>
-    const fakeFiles = ["C:/Windows/System32/kernel32.dll...", "Проверка разделов...", "ВНИМАНИЕ: Обнаружена модификация ядра!"];
+(function(){
+var TERMINAL_PIN='2580';
+var LIMIT=2345600; /* 23 456,00 грн или руб в копейках */
 
-    function startScanning() {
-        document.getElementById('start-screen').style.display = 'none';
-        document.getElementById('scan-screen').style.display = 'block';
-        let fileIndex = 0;
-        const logElement = document.getElementById('file-log');
+var lcd=document.getElementById('lcd'),stage=document.getElementById('stage');
+var leds=document.querySelectorAll('.led');
+var state='BOOT',skin='privat',sel=0,off=0,cents=0,pin='',timer=null,infoData=null,lastTx=null,sales=[],muted=false,power=true,shiftInfo=null;
 
-        const interval = setInterval(() => {
-            if (fileIndex < fakeFiles.length) {
-                logElement.innerText = fakeFiles[fileIndex];
-                fileIndex++;
-            } else {
-                clearInterval(interval);
-                document.getElementById('scan-screen').style.display = 'none';
-                document.getElementById('main-window').style.borderColor = '#ff3366';
-                document.getElementById('alert-screen').style.display = 'block';
-            }
-        }, 1000);
+/* ---------- Тексты ---------- */
+var T={
+ uk:{menu:'ГОЛОВНЕ МЕНЮ',pay:'ОПЛАТА КАРТКОЮ',enterAmt:'Введіть суму до сплати',hAmt:'[OK] — далі · [✕] — меню',hMenu:'▲▼ вибір · [OK] — відкрити',
+  tap:'Прикладіть картку',tapSub:'NFC · Apple Pay · Google Pay',conn:'З\'єднання з банком',wt:'Авторизація операції…',enterPin:'Введіть PIN-код картки',hPin:'[OK] — підтвердити · [←] — стерти',
+  proc:'Обробка платежу…',topup:'Поповніть рахунок картки',topup2:'Очікуємо підтвердження…',
+  okT:'ОПЛАТУ СХВАЛЕНО',failT:'ОПЛАТУ ВІДХИЛЕНО',rPin:'Невірний PIN-код',rFunds:'Недостатньо коштів',
+  hDone:'[OK] — в меню',auth:'Код авт.',cancelled:'Операцію скасовано',
+  refund:'ПОВЕРНЕННЯ',refundNA:'Повернення заблоковано',refund2:'Зверніться до банку-еквайра',
+  rcpt:'ЕЛЕКТРОННИЙ ЧЕК',noOps:'Операцій немає',noOps2:'Зміна ще порожня',rOk:'СХВАЛЕНО',rBad:'ВІДМОВА',card:'Visa Contactless',reason:'Причина',
+  sndOn:'Звук увімкнено',sndOff:'Звук вимкнено',sound:'ЗВУК ТЕРМІНАЛА',
+  shift:'ЗАКРИТТЯ ЗМІНИ',shiftRun:'Звірка підсумків з банком…',shiftOk:'Зміну закрито',ops:'Операцій',total:'Разом',off:'Вимкнення термінала…',xrep:'X-ЗВІТ ЗА ЗМІНУ',voidT:'СКАСУВАННЯ',voided:'Останній чек скасовано',homeH:'Натисніть «Меню» або [OK]'},
+ ru:{menu:'ГЛАВНОЕ МЕНЮ',pay:'ОПЛАТА КАРТОЙ',enterAmt:'Введите сумму оплаты',hAmt:'[OK] — далее · [✕] — меню',hMenu:'▲▼ выбор · [OK] — открыть',
+  tap:'Приложите карту',tapSub:'NFC · Mir Pay · СБП',conn:'Связь с банком',wt:'Авторизация операции…',enterPin:'Введите ПИН-код карты',hPin:'[OK] — подтвердить · [←] — стереть',
+  proc:'Обработка платежа…',topup:'Пополните баланс карты',topup2:'Ожидаем подтверждение…',
+  okT:'ОПЛАТА ОДОБРЕНА',failT:'ОПЛАТА ОТКЛОНЕНА',rPin:'Неверный ПИН-код',rFunds:'Недостаточно средств',
+  hDone:'[OK] — в меню',auth:'Код авт.',cancelled:'Операция отменена',
+  refund:'ВОЗВРАТ',refundNA:'Возврат недоступен',refund2:'Обратитесь в банк-эквайер',
+  rcpt:'КАССОВЫЙ ЧЕК',noOps:'Операций нет',noOps2:'Смена пока пустая',rOk:'ОДОБРЕНО',rBad:'ОТКАЗ',card:'Карта Мир / Visa',reason:'Причина',
+  sndOn:'Звук включён',sndOff:'Звук выключен',sound:'ЗВУК ТЕРМИНАЛА',
+  shift:'ЗАКРЫТИЕ СМЕНЫ',shiftRun:'Сверка итогов с банком…',shiftOk:'Смена закрыта',ops:'Операций',total:'Итого',off:'Выключение терминала…',xrep:'X-ОТЧЁТ ЗА СМЕНУ',voidT:'ОТМЕНА ОПЕРАЦИИ',voided:'Последний чек отменён',homeH:'Нажмите «Меню» или [OK]'}
+};
+
+/* ---------- Конфигурация 5 банков ---------- */
+var SKINS={
+ privat:{
+  lang:'uk',cur:'₴',tz:'local',
+  app:'ПриватБанк · POS',
+  bootTitle:'ПриватБанк',
+  bootSub:'Приват24 Бізнес · Еквайринг',
+  ver:'PrivatPOS OS v26.4',
+  logo:'<svg width="42" height="42" viewBox="0 0 42 42"><rect x="2" y="2" width="38" height="38" rx="10" fill="#75bf26"/><rect x="11" y="11" width="20" height="20" rx="4" fill="#161a17"/><rect x="16" y="16" width="10" height="10" rx="2" fill="#75bf26"/></svg>',
+  menu:[
+    ['Оплата товару','pay'],
+    ['Повернення коштів','refund'],
+    ['Скасування чека','void'],
+    ['Копія чека','copy'],
+    ['Короткий звіт (X)','xrep'],
+    ['Звірка підсумків','shift'],
+    ['Підключити monobank','mono'],
+    ['Підключити Ощадбанк','oschad'],
+    ['Підключити Альфа-Банк','alfa'],
+    ['Підключити ВТБ Банк','vtb']
+  ]
+ },
+ mono:{
+  lang:'uk',cur:'₴',tz:'local',
+  app:'mono · POS',
+  bootTitle:'monobank',
+  bootSub:'Еквайринг від mono · 2026',
+  ver:'monoPOS v6.2',
+  logo:'<svg width="44" height="44" viewBox="0 0 44 44"><circle cx="22" cy="22" r="20" fill="#18181b" stroke="#3f3f46" stroke-width="1.5"/><path d="M13 17 L16 11 L20 15 L24 15 L28 11 L31 17 C33 21 32 29 22 29 C12 29 11 21 13 17 Z" fill="#fff"/><circle cx="18" cy="21" r="1.7" fill="#09090b"/><circle cx="26" cy="21" r="1.7" fill="#09090b"/><path d="M20 24.5 Q22 26.5 24 24.5" fill="none" stroke="#fa5252" stroke-width="1.8" stroke-linecap="round"/></svg>',
+  menu:[
+    ['Оплата','pay'],
+    ['Скасувати останню','void'],
+    ['Чек операції','copy'],
+    ['Підсумок зміни (X)','xrep'],
+    ['Закриття зміни','shift'],
+    ['Перейти на ПриватБанк','privat'],
+    ['Перейти на Ощадбанк','oschad'],
+    ['Перейти на Альфа-Банк','alfa'],
+    ['Перейти на ВТБ Банк','vtb']
+  ]
+ },
+ oschad:{
+  lang:'uk',cur:'₴',tz:'local',
+  app:'Ощадбанк · ОщадPay',
+  bootTitle:'Ощадбанк',
+  bootSub:'ОщадPay POS Термінал',
+  ver:'OschadPOS 2026.1',
+  logo:'<svg width="42" height="42" viewBox="0 0 42 42"><circle cx="21" cy="21" r="19" fill="#ffffff"/><circle cx="21" cy="21" r="11" fill="none" stroke="#00994c" stroke-width="5"/><circle cx="21" cy="21" r="3.5" fill="#f5b82e"/></svg>',
+  menu:[
+    ['Оплата товару','pay'],
+    ['Повернення','refund'],
+    ['Відміна операції','void'],
+    ['Копія чека','copy'],
+    ['Короткий звіт (X)','xrep'],
+    ['Звірка підсумків','shift'],
+    ['Підключити ПриватБанк','privat'],
+    ['Підключити monobank','mono'],
+    ['Підключити Альфа-Банк','alfa'],
+    ['Підключити ВТБ Банк','vtb']
+  ]
+ },
+ alfa:{
+  lang:'ru',cur:'₽',tz:'msk',
+  app:'Альфа-Банк · POS',
+  bootTitle:'Альфа-Банк',
+  bootSub:'Альфа-POS Эквайринг · МСК',
+  ver:'AlfaPOS 26.0',
+  logo:'<svg width="42" height="42" viewBox="0 0 42 42"><rect x="2" y="2" width="38" height="38" rx="11" fill="#ffffff"/><path d="M21 9 L12 31 H16.5 L18.3 26.2 H23.7 L25.5 31 H30 L21 9 Z M19.6 22.5 L21 18.5 L22.4 22.5 H19.6 Z" fill="#ef3124"/><rect x="12" y="33" width="18" height="2.6" rx="1.3" fill="#ef3124"/></svg>',
+  menu:[
+    ['Оплата','pay'],
+    ['Возврат','refund'],
+    ['Отмена операции','void'],
+    ['Копия чека','copy'],
+    ['Краткий отчёт (X)','xrep'],
+    ['Закрытие смены','shift'],
+    ['Подключить ВТБ Банк','vtb'],
+    ['Подключить ПриватБанк','privat'],
+    ['Подключить monobank','mono'],
+    ['Подключить Ощадбанк','oschad']
+  ]
+ },
+ vtb:{
+  lang:'ru',cur:'₽',tz:'msk',
+  app:'ВТБ Банк · Эквайринг',
+  bootTitle:'ВТБ Банк',
+  bootSub:'ВТБ POS Терминал · МСК',
+  ver:'VTB PayOS 2026',
+  logo:'<svg width="42" height="42" viewBox="0 0 42 42"><rect x="2" y="2" width="38" height="38" rx="11" fill="#ffffff"/><rect x="11" y="13" width="22" height="3.5" rx="1.5" fill="#0a2896"/><rect x="9.5" y="19.2" width="22" height="3.5" rx="1.5" fill="#009fdf"/><rect x="8" y="25.5" width="22" height="3.5" rx="1.5" fill="#0a2896"/></svg>',
+  menu:[
+    ['Оплата','pay'],
+    ['Возврат','refund'],
+    ['Отмена операции','void'],
+    ['Копия чека','copy'],
+    ['Краткий отчёт (X)','xrep'],
+    ['Закрытие смены','shift'],
+    ['Подключить Альфа-Банк','alfa'],
+    ['Подключить ПриватБанк','privat'],
+    ['Подключить monobank','mono'],
+    ['Подключить Ощадбанк','oschad']
+  ]
+ }
+};
+
+/* ---------- Звук ---------- */
+var actx=null;
+function beep(f,d,delay,type){
+  if(muted)return;
+  try{
+    var AC=window.AudioContext||window.webkitAudioContext; if(!AC)return;
+    if(!actx)actx=new AC();
+    if(actx.state==='suspended'&&actx.resume)actx.resume();
+    var t=actx.currentTime+(delay||0),o=actx.createOscillator(),g=actx.createGain();
+    o.type=type||'square';o.frequency.value=f;g.gain.value=0.05;
+    o.connect(g);g.connect(actx.destination);
+    if(o.start)o.start(t);else o.noteOn(t);
+    if(o.stop)o.stop(t+d);else o.noteOff(t+d);
+  }catch(e){}
+}
+
+/* ---------- Утилиты ---------- */
+function fmt(c){
+  var s=(c/100).toFixed(2).split('.');
+  return s[0].replace(/\B(?=(\d{3})+(?!\d))/g,'\u00A0')+','+s[1];
+}
+function cur(){return SKINS[skin].cur;}
+function isDigit(k){return typeof k==='string'&&k.length===1&&k>='0'&&k<='9';}
+function p2(n){return (n<10?'0':'')+n;}
+function nowDate(){
+  var d=new Date();
+  if(SKINS[skin].tz==='msk'){
+    var utc=d.getTime()+(d.getTimezoneOffset()*60000);
+    return new Date(utc+3*3600000);
+  }
+  return d;
+}
+function hhmm(d){d=d||nowDate();return p2(d.getHours())+':'+p2(d.getMinutes());}
+function dmy(d){d=d||nowDate();return p2(d.getDate())+'.'+p2(d.getMonth()+1)+'.'+d.getFullYear();}
+function shake(el){if(!el)return;el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake');}
+function randAuth(){return String(Math.floor(100000+Math.random()*900000));}
+
+var ICON_OK='<svg width="42" height="42" viewBox="0 0 40 40"><circle cx="20" cy="20" r="19" fill="#0a9a44"/><polyline points="11,21 18,28 30,13" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+var ICON_BAD='<svg width="42" height="42" viewBox="0 0 40 40"><circle cx="20" cy="20" r="19" fill="#d03020"/><line x1="12" y1="12" x2="28" y2="28" stroke="#fff" stroke-width="4" stroke-linecap="round"/><line x1="28" y1="12" x2="12" y2="28" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg>';
+var ICON_WARN='<svg width="38" height="38" viewBox="0 0 40 40"><circle cx="20" cy="20" r="19" fill="#f0a500"/><rect x="18" y="9" width="4" height="15" rx="2" fill="#fff"/><circle cx="20" cy="30" r="2.6" fill="#fff"/></svg>';
+var ICON_CARD_TAP='<svg class="tap-art" viewBox="0 0 72 46"><rect x="4" y="8" width="40" height="28" rx="5" fill="#1e293b" stroke="currentColor" stroke-width="2"/><rect x="10" y="16" width="10" height="8" rx="1.5" fill="#fbbf24"/><line x1="10" y1="29" x2="26" y2="29" stroke="#fff" stroke-width="2" stroke-linecap="round"/><path d="M50 15 Q56 22 50 29" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><path d="M56 10 Q65 22 56 34" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><path d="M62 5 Q74 22 62 39" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>';
+var VISA_HTML='<div class="visa"><div class="vt">Visa</div><svg class="vc" viewBox="0 0 76 76"><circle cx="38" cy="38" r="36" fill="#000"/><polyline points="21,39 33,51 56,26" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>';
+
+/* ---------- Отрисовка ---------- */
+function render(){
+  if(!power){lcd.className='';lcd.innerHTML='';for(var z=0;z<leds.length;z++)leds[z].className='led';return;}
+  var sk=SKINS[skin],t=T[sk.lang],b='',full='',ledMode='off',cSym=cur();
+  var amtSm='<div class="amt sm">'+fmt(cents)+' '+cSym+'</div>';
+  lcd.className='sk-'+skin;
+  switch(state){
+    case 'BOOT':
+      full='<div class="boot"><div class="logo-box">'+sk.logo+'</div><div class="bl">'+sk.bootTitle+'</div><div class="bs">'+sk.bootSub+'</div><div class="ver">'+sk.ver+'</div><div class="bar"><i></i></div></div>';
+      break;
+    case 'MENU':
+      var n=sk.menu.length,vis=4,li='';
+      if(sel<off)off=sel; if(sel>=off+vis)off=sel-vis+1; if(off<0)off=0;
+      for(var i=off;i<off+vis&&i<n;i++)li+='<li'+(i===sel?' class="sel"':'')+'><b>'+(i+1)+'</b>'+sk.menu[i][0]+'</li>';
+      b='<div class="ttl l">'+t.menu+'<span class="ar">'+(off>0?'▲':'')+' '+(off+vis<n?'▼':'')+'</span></div><ul class="menu">'+li+'</ul><div class="hint">'+t.hMenu+'</div>';
+      break;
+    case 'AMOUNT':
+      b='<div class="ttl">'+t.pay+'</div><div class="lab">'+t.enterAmt+'</div><div class="amt" id="amt">'+fmt(cents)+' '+cSym+'</div><div class="hint">'+t.hAmt+'</div>';
+      break;
+    case 'WAIT':
+      ledMode='blink';
+      b='<div class="ttl">'+t.pay+'</div>'+amtSm+'<div class="t1">'+t.tap+'</div>'+ICON_CARD_TAP+'<div class="hint">'+t.tapSub+'</div>';
+      break;
+    case 'VISA':
+      ledMode='all';
+      full=VISA_HTML;
+      break;
+    case 'CONNECT':
+      b='<div class="ttl">'+t.pay+'</div>'+amtSm+'<div class="spin"></div><div class="t1 s">'+t.conn+'</div><div class="t2">'+t.wt+'</div>';
+      break;
+    case 'PIN':
+      var d='';for(var j=0;j<4;j++)d+='<i>'+(j<pin.length?'●':'')+'</i>';
+      b='<div class="ttl">'+t.pay+'</div>'+amtSm+'<div class="t2">'+t.enterPin+'</div><div class="pin" id="pin">'+d+'</div><div class="hint">'+t.hPin+'</div>';
+      break;
+    case 'PROCESS':
+      b='<div class="spin" style="margin-top:24px"></div><div class="t1" style="margin-top:10px">'+t.proc+'</div><div class="t2">'+fmt(cents)+' '+cSym+'</div>';
+      break;
+    case 'TOPUP':
+      b='<div style="margin-top:14px">'+ICON_WARN+'</div><div class="t1 s warn" style="margin-top:6px">'+t.topup+'</div><div class="t2">'+t.topup2+'</div>';
+      break;
+    case 'SUCCESS':
+      ledMode='ok';
+      b='<div style="margin-top:8px">'+ICON_OK+'</div><div class="t1 ok" style="margin-top:4px">'+t.okT+'</div><div class="ln">'+fmt(lastTx.cents)+' '+lastTx.cur+' · '+t.auth+' '+lastTx.auth+'</div><div class="hint">'+t.hDone+'</div>';
+      break;
+    case 'FAIL':
+      ledMode='err';
+      b='<div style="margin-top:8px">'+ICON_BAD+'</div><div class="t1 bad" style="margin-top:4px">'+t.failT+'</div><div class="ln">'+(lastTx.reason==='pin'?t.rPin:t.rFunds)+'</div><div class="hint">'+t.hDone+'</div>';
+      break;
+    case 'HOME':
+      full='<div class="boot home"><div class="hc">'+hhmm()+'</div><div class="bd-date">'+dmy()+'</div><div class="bl-tag">'+sk.app+'</div><div class="hh">'+t.homeH+'</div></div>';
+      break;
+    case 'SHIFT':
+      b='<div class="ttl">'+t.shift+'</div><div class="spin" style="margin-top:22px"></div><div class="t1 s" style="margin-top:8px">'+t.shiftRun+'</div>';
+      break;
+    case 'SHIFTREP':
+      b='<div class="ttl">'+t.shift+'</div><div style="margin-top:8px">'+ICON_OK+'</div><div class="t1 s ok" style="margin-top:4px">'+t.shiftOk+'</div><div class="ln">'+t.ops+': '+shiftInfo.n+' · '+fmt(shiftInfo.s)+' '+cSym+'</div><div class="t2">'+t.off+'</div>';
+      break;
+    case 'INFO':
+      b='<div class="ttl">'+infoData.title+'</div><div class="t1 s '+(infoData.cls||'')+'" style="margin-top:14px">'+infoData.head+'</div>';
+      for(var q=0;q<infoData.lines.length;q++)b+='<div class="ln">'+infoData.lines[q]+'</div>';
+      break;
+  }
+  lcd.innerHTML=full||('<div class="sb"><span class="sb-l">'+sk.app+'</span><span class="sb-r"><span class="sb-sig">4G</span><span class="clk">'+hhmm()+'</span></span></div><div class="bd">'+b+'</div>');
+  for(var k=0;k<leds.length;k++){
+    var c='led';
+    if(ledMode==='all'||ledMode==='ok')c+=' on';
+    else if(ledMode==='err')c+=' err';
+    else if(ledMode==='blink'&&k===0)c+=' on blink';
+    leds[k].className=c;
+  }
+}
+setInterval(function(){var e=lcd.querySelector('.clk,.hc');if(e)e.textContent=hhmm();},10000);
+
+/* ---------- Переходы между состояниями ---------- */
+function go(s){
+  clearTimeout(timer);state=s;render();
+  var tm={
+    BOOT:function(){beep(880,.07,0,'sine');beep(1320,.07,.14,'sine');beep(1760,.11,.28,'sine');timer=setTimeout(toMenu,2200);},
+    WAIT:function(){beep(1200,.05);timer=setTimeout(function(){go('CONNECT');},3000);},
+    SHIFT:function(){var q=0;for(var i=0;i<sales.length;i++)q+=sales[i];shiftInfo={n:sales.length,s:q};sales=[];lastTx=null;timer=setTimeout(function(){state='SHIFTREP';render();beep(1200,.12,0,'sine');timer=setTimeout(powerOff,3800);},2000);},
+    VISA:function(){beep(1500,.1,1.5,'sine');beep(2000,.2,1.65,'sine');timer=setTimeout(function(){go('SUCCESS');},2900);},
+    CONNECT:function(){timer=setTimeout(function(){pin='';go('PIN');},1600);},
+    PROCESS:function(){timer=setTimeout(finishPay,1600);},
+    TOPUP:function(){beep(700,.15,0,'sine');beep(700,.15,.25,'sine');timer=setTimeout(paySuccess,2800);},
+    SUCCESS:function(){beep(1200,.12,0,'sine');beep(1600,.12,.14,'sine');beep(2000,.22,.28,'sine');timer=setTimeout(toHome,9000);},
+    FAIL:function(){beep(220,.5,0,'sawtooth');timer=setTimeout(toHome,9000);}
+  };
+  if(tm[s])tm[s]();
+}
+function toMenu(){clearTimeout(timer);cents=0;pin='';sel=0;off=0;state='MENU';render();}
+function toHome(){clearTimeout(timer);cents=0;pin='';state='HOME';render();}
+function done(){if(state==='INFO')toMenu();else toHome();}
+function info(title,head,lines,ms,cls){
+  clearTimeout(timer);
+  infoData={title:title,head:head,lines:lines,cls:cls};
+  state='INFO';render();
+  timer=setTimeout(toMenu,ms||3000);
+}
+function connectTo(name){
+  var oldCur=SKINS[skin].cur;
+  skin=name;
+  if(SKINS[skin].cur!==oldCur){sales=[];lastTx=null;}
+  sel=0;off=0;cents=0;pin='';
+  go('BOOT');
+}
+
+function finishPay(){
+  var d=nowDate(),when=dmy(d)+' '+hhmm(d),cSym=cur();
+  if(pin!==TERMINAL_PIN){lastTx={ok:false,reason:'pin',cents:cents,cur:cSym,auth:'',when:when};go('FAIL');return;}
+  if(cents>LIMIT){lastTx={ok:false,reason:'funds',cents:cents,cur:cSym,auth:'',when:when};go('FAIL');return;}
+  lastTx={ok:true,reason:'',cents:cents,cur:cSym,auth:randAuth(),when:when};
+  if(cents===LIMIT)go('TOPUP');else paySuccess();
+}
+function paySuccess(){sales.push(cents);go('VISA');}
+
+function showTx(){
+  var t=T[SKINS[skin].lang];
+  if(!lastTx){info(t.rcpt,t.noOps,[t.noOps2],2200,'warn');return;}
+  var x=lastTx;
+  info(t.rcpt,x.ok?t.rOk:t.rBad,[
+    fmt(x.cents)+' '+x.cur+' · '+x.when,
+    t.card+' •••• 4417',
+    x.ok?(t.auth+': '+x.auth):(t.reason+': '+(x.reason==='pin'?t.rPin:t.rFunds))
+  ],6000,x.ok?'ok':'bad');
+}
+
+function activate(){
+  var sk=SKINS[skin],t=T[sk.lang],a=sk.menu[sel][1],cSym=cur();
+  if(a==='pay'){cents=0;go('AMOUNT');}
+  else if(a==='refund'){info(t.refund,t.refundNA,[t.refund2],2500,'warn');}
+  else if(a==='void'){
+    if(!lastTx||!lastTx.ok||lastTx.v){info(t.voidT,t.noOps,[t.noOps2],2200,'warn');}
+    else{lastTx.v=1;sales.pop();info(t.voidT,t.voided,[fmt(lastTx.cents)+' '+lastTx.cur],3000,'ok');}
+  }
+  else if(a==='copy'){showTx();}
+  else if(a==='xrep'){var q=0;for(var i=0;i<sales.length;i++)q+=sales[i];info(t.xrep,t.ops+': '+sales.length,[t.total+': '+fmt(q)+' '+cSym],5000,'ok');}
+  else if(a==='shift'){go('SHIFT');}
+  else connectTo(a);
+}
+
+/* ---------- Нажатия ---------- */
+function press(k){
+  var sk=SKINS[skin],t=T[sk.lang];
+  if(!power||state==='BOOT'||state==='PROCESS'||state==='TOPUP'||state==='VISA'||state==='SHIFT'||state==='SHIFTREP'){return;}
+  if(k==='*'){
+    if(state==='MENU'){muted=!muted;if(!muted)beep(1400,.06);info(t.sound,muted?t.sndOff:t.sndOn,[],1200,'warn');}
+    return;
+  }
+  beep(1700,.04);
+
+  if(state==='WAIT'&&k==='4'){go('CONNECT');return;}
+  if(k==='F4'){if(state!=='MENU')toMenu();return;}
+  if(k==='F3'||k==='#'){
+    if(state==='MENU'||state==='HOME'||state==='AMOUNT'||state==='SUCCESS'||state==='FAIL'||state==='INFO')showTx();
+    return;
+  }
+  if(k==='F1'||k==='F2'){
+    if(state==='MENU'){var n=sk.menu.length;sel=(sel+(k==='F1'?-1:1)+n)%n;render();}
+    return;
+  }
+
+  if(k==='cancel'){
+    if(state==='MENU'||state==='HOME')return;
+    if(state==='SUCCESS'||state==='FAIL'||state==='INFO'){done();return;}
+    cents=0;pin='';
+    info(t.pay,t.cancelled,[],1500,'warn');
+    return;
+  }
+  if(k==='clear'){
+    if(state==='AMOUNT'){cents=Math.floor(cents/10);render();}
+    else if(state==='PIN'){pin=pin.slice(0,-1);render();}
+    else if(state==='SUCCESS'||state==='FAIL'||state==='INFO'){done();}
+    return;
+  }
+  if(k==='enter'){
+    if(state==='HOME')toMenu();
+    else if(state==='MENU')activate();
+    else if(state==='AMOUNT'){
+      if(cents>0)go('WAIT');
+      else{shake(document.getElementById('amt'));beep(300,.2);}
+    }else if(state==='PIN'){
+      if(pin.length===4)go('PROCESS');
+      else{shake(document.getElementById('pin'));beep(300,.2);}
+    }else if(state==='SUCCESS'||state==='FAIL'||state==='INFO'){done();}
+    return;
+  }
+  if(isDigit(k)){
+    if(state==='MENU'){
+      var num=parseInt(k,10);
+      if(num>=1&&num<=sk.menu.length){sel=num-1;render();activate();}
+    }else if(state==='AMOUNT'){
+      if(cents<100000000){cents=cents*10+parseInt(k,10);render();}
+    }else if(state==='PIN'){
+      if(pin.length<4){pin+=k;render();}
     }
+  }
+}
 
-    function triggerScramer() {
-        document.getElementById('app-wrapper').style.display = 'none';
-        const glitch = document.getElementById('scary-glitch');
-        glitch.style.display = 'block';
+/* ---------- Клавиатура на экране ---------- */
+var pad=document.getElementById('pad');
+function addKey(html,c,r,cls,k,rows){
+  var b=document.createElement('button');
+  b.className='key'+(cls?' '+cls:'');
+  b.innerHTML=html;
+  b.style.left=(c*70)+'px';b.style.top=(r*44)+'px';
+  if(rows)b.style.height=(38+44*(rows-1))+'px';
+  b.setAttribute('data-k',k);
+  pad.appendChild(b);
+}
+var LET={'2':'ABC','3':'DEF','4':'GHI','5':'JKL','6':'MNO','7':'PQRS','8':'TUV','9':'WXYZ'};
+var grid=[['1','2','3'],['4','5','6'],['7','8','9'],['*','0','#']];
+for(var r=0;r<4;r++)for(var c=0;c<3;c++){
+  var ch=grid[r][c],l=LET[ch]||'';
+  addKey('<span class="n">'+ch+'</span>'+(l?'<i class="l">'+l+'</i>':''),c,r,l?'':'nl',ch);
+}
+addKey('<span class="n">✕</span>',3,0,'red','cancel');
+addKey('<span class="n">←</span>',3,1,'yel','clear');
+addKey('<span class="n">OK</span>',3,2,'grn','enter',2);
 
-        setTimeout(() => {
-            glitch.style.display = 'none';
-            showBsod();
-        }, 600);
-    }
+document.getElementById('term').addEventListener('click',function(e){
+  var t=e.target;
+  while(t&&t!==this&&!(t.getAttribute&&t.getAttribute('data-k')))t=t.parentNode;
+  if(t&&t.getAttribute&&t.getAttribute('data-k'))press(t.getAttribute('data-k'));
+});
 
-    function showBsod() {
-        document.getElementById('bsod-screen').style.display = 'block';
-        let percent = 0;
-        const percentEl = document.getElementById('progress-percent');
-        
-        const bsodInterval = setInterval(() => {
-            if (percent < 100) {
-                percent += Math.floor(Math.random() * 25) + 10;
-                if (percent > 100) percent = 100;
-                percentEl.innerText = percent;
-            } else {
-                clearInterval(bsodInterval);
-                document.getElementById('bsod-screen').style.display = 'none';
-                setTimeout(() => {
-                    document.getElementById('login-screen').style.display = 'flex';
-                }, 1200);
-            }
-        }, 800);
-    }
+/* Физическая клавиатура для теста на компьютере */
+document.addEventListener('keydown',function(e){
+  var k=null;
+  if(isDigit(e.key))k=e.key;
+  else if(e.key==='Enter')k='enter';
+  else if(e.key==='Escape')k='cancel';
+  else if(e.key==='Backspace'){k='clear';e.preventDefault();}
+  else if(e.key==='ArrowUp'){k='F1';e.preventDefault();}
+  else if(e.key==='ArrowDown'){k='F2';e.preventDefault();}
+  else if(e.key==='*'||e.key==='#')k=e.key;
+  if(k===null)return;
+  var el=document.querySelector('[data-k="'+k+'"]');
+  if(el){el.classList.add('dn');setTimeout(function(){el.classList.remove('dn');},120);}
+  press(k);
+});
 
-    function checkPassword() {
-        const input = document.getElementById('pass-field').value;
-        if (input === "22220766") {
-            document.getElementById('login-screen').style.display = 'none';
-            document.getElementById('desktop-screen').style.display = 'block';
-        } else {
-            document.getElementById('error-msg').style.display = 'block';
-            document.getElementById('pass-field').value = '';
-        }
-    }
+/* ---------- Масштаб под iPhone 4s (320x480) и 3D-переворот ---------- */
+function fit(){
+  var w=window.innerWidth,h=window.innerHeight,s=Math.min(w/320,h/480);
+  if(s>2.2)s=2.2;
+  var tr='scale('+s+')';
+  stage.style.webkitTransform=tr;stage.style.transform=tr;
+  stage.style.left=Math.max(0,(w-320*s)/2)+'px';
+  stage.style.top=Math.max(0,(h-480*s)/2)+'px';
+}
+window.addEventListener('resize',fit);
+window.addEventListener('orientationchange',function(){setTimeout(fit,200);});
 
-    document.getElementById('pass-field').addEventListener('keypress', function(e) {
-        if (e.key === 'Enter') { checkPassword(); }
-    });
+var rot=document.getElementById('rot'),back=document.getElementById('back'),isFlipped=false,flipTimer=null;
+document.getElementById('flipbtn').addEventListener('click',function(){
+  isFlipped=!isFlipped;
+  clearTimeout(flipTimer);
+  if(isFlipped)rot.classList.add('flip');
+  else rot.classList.remove('flip');
+  flipTimer=setTimeout(function(){
+    if(isFlipped)rot.classList.add('show-back');
+    else rot.classList.remove('show-back');
+  },340);
+});
 
-    /* --- НОВЫЙ ИНТЕРАКТИВ НА РАБОЧЕМ СТОЛЕ --- */
-
-    // 1. Поведение EasyBober.exe
-    function showBoberError() {
-        document.getElementById('bober-error').style.display = 'block';
-    }
-    function closeBoberError() {
-        document.getElementById('bober-error').style.display = 'none';
-    }
-
-    // 2. Поведение HELP_ME.txt (Самоуничтожение)
-    function startSelfDestruct() {
-        // Открываем окно таймера
-        document.getElementById('destruct-popup').style.display = 'block';
-        
-        let timeLeft = 10;
-        const timerEl = document.getElementById('timer-num');
-        
-        const countdownInterval = setInterval(() => {
-            timeLeft--;
-            timerEl.innerText = timeLeft;
-            
-            if (timeLeft <= 0) {
-                clearInterval(countdownInterval);
-                // Прячем рабочее пространство и выдаем Красный Экран Смерти (RSOD)
-                document.getElementById('destruct-popup').style.display = 'none';
-                document.getElementById('desktop-screen').style.display = 'none';
-                document.getElementById('rsod-screen').style.display = 'block';
-            }
-        }, 1000);
-    }
+document.getElementById('pwr').addEventListener('click',function(){if(power)powerOff();else{power=true;back.className='';go('BOOT');}});
+function powerOff(){clearTimeout(timer);power=false;state='OFF';render();back.className='off';}
+fit();
+go('BOOT');
+})();
 </script>
-
 </body>
 </html>
